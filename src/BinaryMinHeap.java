@@ -42,6 +42,10 @@ public class BinaryMinHeap {
         return true;
     }
 
+    public boolean decreaseKey(Node node, int newCost) {
+        return decreaseKey(findPosition(node.stopNumber), newCost);
+    }
+
     public int findPosition(int stopNumber) {
         for (int i = 0; i < size; i++) {
             if (heap[i].stopNumber == stopNumber) return i;

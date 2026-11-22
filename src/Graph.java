@@ -19,8 +19,6 @@ public class Graph {
     private final ArrayList<ArrayList<Edge>> adjacency =
             new ArrayList<ArrayList<Edge>>();
     private final ArrayList<Road> roads = new ArrayList<Road>();
-    private final int[] stopIndex = new int[51];
-
     public void addStop(Stop stop) {
         while (adjacency.size() <= stop.getNumber()) {
             adjacency.add(new ArrayList<Edge>());
@@ -29,7 +27,6 @@ public class Graph {
             stops.add(null);
         }
         stops.set(stop.getNumber(), stop);
-        stopIndex[stop.getNumber()] = stop.getNumber();
     }
 
     public void addTwoWayRoad(Road road) {
