@@ -20,7 +20,6 @@ public class read_data {
 
             // Home stop logic
             int home_stop = (R % 50) + 1;
-
             boolean home_found = false;
 
             while (bus_stops.hasNextLine()) {
@@ -35,9 +34,7 @@ public class read_data {
 
                 // Check home stop
                 if (stop_id == home_stop) {
-                    System.out.println("\nYour home stop is: " + stop_id
-                            + " - " + data[1].trim());
-
+                    System.out.println("\nYour home stop is: " + stop_id + " - " + data[1].trim());
                     home_found = true;
                 }
             }
@@ -77,16 +74,13 @@ public class read_data {
                 if (last_digit_raod_id == last_digt) {
                     System.out.println(road_id + " this road is Closed");
                 }
-
                 //Congested roads
                 else if (int_road_id % divisor == 0) {
                     System.out.println("Road " + road_id + " - CONGESTED (+" + extraMinutes + " minutes)"); 
                 }
-
                 else{
                     System.out.println("Road " + int_road_id + " - NORMAL");
                 }
-
             }
         } catch (IOException e) {
             System.err.println("File error: " + e.getMessage());
