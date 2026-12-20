@@ -66,26 +66,21 @@ public class read_data {
                 String[] route_data = line.split(",");
                 String road_id = route_data[0].trim();
 
-                for (String value : route_data) {
-
-                    int last_digt = R % 10;
-                    int last_digit_raod_id = Integer.parseInt(road_id) % 10; // Get last digit of road ID
-
-                   if (last_digit_raod_id == last_digt) {
-                       System.out.println(road_id + " this road is Closed");
-                   }
-                }
-
-                ///////////// Congested roads///////////////
-                ///////////////////////////////////////////
+                int last_digt = R % 10;
+                int last_digit_raod_id = Integer.parseInt(road_id) % 10; // Get last digit of road ID
 
                 // Calculate congestion rules
                 int divisor = (R % 4) + 3;
                 int extraMinutes = ((R % 5) + 1) * 5;
                 int int_road_id = Integer.parseInt(road_id);
 
-                if (int_road_id % divisor == 0) {
-                    System.out.println("Road " + road_id + " - CONGESTED (+" + extraMinutes + " minutes)");                  
+                if (last_digit_raod_id == last_digt) {
+                    System.out.println(road_id + " this road is Closed");
+                }
+
+                //Congested roads
+                else if (int_road_id % divisor == 0) {
+                    System.out.println("Road " + road_id + " - CONGESTED (+" + extraMinutes + " minutes)"); 
                 }
 
                 else{
