@@ -74,6 +74,7 @@ public class Main {
                 }
             }
         }
+        RoutePlanner.run(input, graph, stopNames);
     }
 
     /** Small printer helper keeps presentation out of the graph implementation. */
