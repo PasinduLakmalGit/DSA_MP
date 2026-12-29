@@ -10,6 +10,7 @@ public class DataLoader {
     private static final List<String[]> stops = new ArrayList<>();
 
     public static void loadRoads(String filePath) throws IOException {
+        roads.clear(); // Avoid duplicating rows if the loader is called again.
         try (BufferedReader reader = new BufferedReader(new FileReader(filePath))) {
             reader.readLine(); // skip header
 
@@ -21,6 +22,7 @@ public class DataLoader {
     }
 
     public static void loadStops(String filePath) throws IOException {
+        stops.clear(); // Avoid duplicating rows if the loader is called again.
         try (BufferedReader reader = new BufferedReader(new FileReader(filePath))) {
             reader.readLine(); // skip header
 
