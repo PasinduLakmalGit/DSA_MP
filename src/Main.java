@@ -5,9 +5,10 @@ public class Main {
         try {
             DataLoader.loadRoads("data/roads.csv");
             DataLoader.loadStops("data/stops.csv");
-            System.out.println("Data loaded successfully.");
         } catch (IOException e) {
             System.err.println("Error loading data: " + e.getMessage());
         }
+
+        Road.main(args);
     }
 }
