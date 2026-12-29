@@ -1,7 +1,13 @@
+import java.io.IOException;
+
 public class Main {
     public static void main(String[] args) {
-        DataLoader.loadFile("data/roads.csv");
-        DataLoader.loadFile("data/stops.csv");
-
+        try {
+            DataLoader.loadRoads("data/roads.csv");
+            DataLoader.loadStops("data/stops.csv");
+            System.out.println("Data loaded successfully.");
+        } catch (IOException e) {
+            System.err.println("Error loading data: " + e.getMessage());
+        }
     }
 }
