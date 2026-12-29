@@ -1,18 +1,30 @@
 import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
 
 /** An undirected road graph represented by a weighted adjacency list. */
 public class Graph {
     // Registration number ends in 57; the supplied road-status formulas use R = 57.
-    private static final int R = 57;
-    private final List<List<Edge>> adjacencyList = new ArrayList<>();
-    private int roadCount; // Counts physical roads, not the two directed entries.
+    private static final int R = Road.R;
+    private final ArrayList<ArrayList<Edge>> adjacencyList = new ArrayList<>();
+    private final ArrayList<Stop> stops = new ArrayList<>();
+    private int totalRoadCount;
+    private int closedRoadCount;
+    private int congestedRoadCount;
 
     /** Creates enough adjacency slots for IDs 1 through vertices; slot 0 is unused. */
     public Graph(int vertices) {
         for (int i = 0; i <= vertices; i++) {
             adjacencyList.add(new ArrayList<>());
+            stops.add(null); // IDs directly match list indices; index zero is unused.
+        }
+    }
+
+    /** Loads each stop row into a node at its stop ID. */
+    public void loadStops() {
+        for (String[] row : DataLoader.getStops()) {
+            if (row.length < 3) throw new IllegalArgumentException("Stop row must contain 3 columns");
+            int id = Integer.parseInt(row[0].trim());
+            ensureStop(id);
+            stops.set(id, new Stop(id, row[1].trim(), row[2].trim()));
         }
     }
 
@@ -32,15 +44,18 @@ public class Graph {
         ensureStop(stopB);
 
         // Closed roads have a final digit equal to R's final digit.
-        if (roadId % 10 == R % 10) {
+        totalRoadCount++;
+        if (Road.isClosed(roadId)) {
+            closedRoadCount++;
             return;
         }
 
-        boolean congested = roadId % ((R % 4) + 3) == 0;
+        boolean congested = Road.isCongested(roadId);
         int adjustedTime = travelTime;
         if (congested) {
             // Delay = ((R % 5) + 1) * 5 minutes.
-            adjustedTime += (R % 5 + 1) * 5;
+            adjustedTime += Road.getCongestionDelay();
+            congestedRoadCount++;
         }
 
         // Adjacency is directed internally, so insert both directions for this road.
@@ -48,7 +63,6 @@ public class Graph {
                 new Edge(roadId, stopB, adjustedTime, fare, routeNumber, congested));
         adjacencyList.get(stopB).add(
                 new Edge(roadId, stopA, adjustedTime, fare, routeNumber, congested));
-        roadCount++;
     }
 
     /** Loads the CSV rows already read by DataLoader using the actual file column order. */
@@ -67,16 +81,22 @@ public class Graph {
         }
     }
 
-    public int getRoadCount() {
-        return roadCount;
+    public int getRoadCount() { return totalRoadCount; }
+    public int getClosedRoadCount() { return closedRoadCount; }
+    public int getOpenRoadCount() { return totalRoadCount - closedRoadCount; }
+    public int getCongestedRoadCount() { return congestedRoadCount; }
+    public int getRValue() { return R; }
+    public int getHomeStopId() { return (R % 50) + 1; }
+    public Stop getStop(int stopId) {
+        return stopId > 0 && stopId < stops.size() ? stops.get(stopId) : null;
     }
 
     /** Returns an immutable view of the outgoing roads for a stop ID. */
-    public List<Edge> getEdgesFrom(int stopId) {
+    public ArrayList<Edge> getEdgesFrom(int stopId) {
         if (stopId < 1 || stopId >= adjacencyList.size()) {
-            return Collections.emptyList();
+            return new ArrayList<>();
         }
-        return Collections.unmodifiableList(adjacencyList.get(stopId));
+        return adjacencyList.get(stopId);
     }
 
     public int getStopCapacity() {

@@ -1,57 +1,21 @@
-
+/** Road status rules derived from registration number 622515557. */
 public class Road {
-    public static void main(String[] args) {
-        // my registration number is 622515557
-        int R = 622515557 % 100;   // R = 57
+    public static final int REGISTRATION_NUMBER = 622515557;
+    public static final int R = REGISTRATION_NUMBER % 100;
 
-        // Iterate through the loaded roads and check their status based on the last digit of roadId
-        for (String[] road : DataLoader.getRoads()) {
-            String roadId = road[0].trim();
-            String roadTime = road[4].trim();
+    private Road() { }
 
-            // Convert roadId to integer and get the last digit
-            int roadId_int = Integer.parseInt(roadId);
-            int roadTime_int = Integer.parseInt(roadTime);
-            int roadId_last_digit = roadId_int % 10;
+    /** A road is closed when its last digit matches the last digit of R. */
+    public static boolean isClosed(int roadId) {
+        return roadId % 10 == R % 10;
+    }
 
-            // find Congested roads
-            int divisor = (R % 4) + 3; // divisible
-            int Delay = (R % 5 + 1) * 5; // fomular
-            int extraDelay = Delay + roadTime_int;
+    /** Open roads divisible by (R % 4) + 3 are congested. */
+    public static boolean isCongested(int roadId) {
+        return !isClosed(roadId) && roadId % ((R % 4) + 3) == 0;
+    }
 
-            if (R % 10== roadId_last_digit) {
-                System.out.println("Road is Closed: " + roadId);
-                System.out.println("-------------------------");
-            }
-
-            else if (roadId_int % divisor == 0) {
-                System.out.println("Road is Congested: " + roadId);
-                System.out.println("Updated Travel Time: " + extraDelay + " minutes");
-                System.out.println("-------------------------");
-            }
-            
-            else {
-                System.out.println("Road is Open: " + roadId);
-                System.out.println("-------------------------");
-            } 
-        }
-        //Home stop
-        for (String [] stops : DataLoader.getStops()) {
-            String stopId = stops[0].trim();
-            String stopName = stops[1].trim();
-            String stopType = stops[2].trim();
-
-            int stopId_int = Integer.parseInt(stopId);
-            int Home_stop_formular = (R % 50) + 1;
-
-            if (stopId_int == Home_stop_formular){
-                System.out.println("/////////////////////////////");
-                System.out.println("Home Stop ID: " + stopId);
-                System.out.println("Home Stop Name: " + stopName);
-                System.out.println("Home Stop Type: " + stopType);
-                System.out.println("/////////////////////////////");                
-            }
-            
-        }
+    public static int getCongestionDelay() {
+        return (R % 5 + 1) * 5;
     }
 }

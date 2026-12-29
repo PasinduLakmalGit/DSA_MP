@@ -3,7 +3,6 @@ import java.io.IOException;
 public class Main {
     public static void main(String[] args) {
         try {
-            // Read both source files before constructing the graph.
             DataLoader.loadStops("data/stops.csv");
             DataLoader.loadRoads("data/roads.csv");
         } catch (IOException e) {
@@ -11,22 +10,61 @@ public class Main {
             return;
         }
 
-        // Stop IDs in the supplied file are 1..50, so use the greatest ID as capacity.
         int largestStopId = 0;
-        for (String[] stop : DataLoader.getStops()) {
-            largestStopId = Math.max(largestStopId, Integer.parseInt(stop[0].trim()));
+        for (String[] row : DataLoader.getStops()) {
+            largestStopId = Math.max(largestStopId, Integer.parseInt(row[0].trim()));
         }
 
         Graph graph = new Graph(largestStopId);
+        graph.loadStops();
         graph.loadEdges();
+        Stop home = graph.getStop(graph.getHomeStopId());
 
-        System.out.println("Open roads: " + graph.getRoadCount());
+        System.out.println("========== NETWORK INFORMATION ==========\n");
+        System.out.println("Registration Number: " + Road.REGISTRATION_NUMBER);
+        System.out.println("R Value: " + Road.R);
+        if (home != null) {
+            System.out.println("Home Stop: " + home.getId() + " - " + home.getName());
+        } else {
+            System.out.println("Home Stop: " + graph.getHomeStopId() + " (not found)");
+        }
+
+        System.out.println("\n========== ROAD INFORMATION ==========\n");
+        System.out.println("Total Roads: " + graph.getRoadCount());
+        System.out.println("Closed Roads: " + graph.getClosedRoadCount());
+        System.out.println("Open Roads: " + graph.getOpenRoadCount());
+        System.out.println("Congested Roads: " + graph.getCongestedRoadCount());
+        System.out.print("Closed Road IDs: ");
+        boolean firstClosed = true;
+        for (String[] row : DataLoader.getRoads()) {
+            int roadId = Integer.parseInt(row[0].trim());
+            if (Road.isClosed(roadId)) {
+                if (!firstClosed) System.out.print(", ");
+                System.out.print(roadId);
+                firstClosed = false;
+            }
+        }
+        System.out.println();
+
+        System.out.println("\n========== ADJACENCY LIST ==========\n");
         for (int stopId = 1; stopId <= graph.getStopCapacity(); stopId++) {
+            Stop stop = graph.getStop(stopId);
+            System.out.println("Stop " + stopId + (stop == null ? ":" : " - " + stop.getName() + ":"));
+            ArrayListView.printEdges(graph, stopId);
+            System.out.println();
+        }
+    }
+
+    /** Small printer helper keeps presentation out of the graph implementation. */
+    private static class ArrayListView {
+        static void printEdges(Graph graph, int stopId) {
             for (Edge edge : graph.getEdgesFrom(stopId)) {
-                System.out.printf("From %d to %d | road %d | route %d | time %d min | fare Rs.%d%s%n",
-                        stopId, edge.getToStop(), edge.getRoadId(), edge.getRouteNumber(),
-                        edge.getTravelTime(), edge.getFare(),
-                        edge.isCongested() ? " | congested" : "");
+                System.out.println("  -> Stop " + edge.getToStop() + " | Road " + edge.getRoadId()
+                        + " | Route " + edge.getRouteNumber());
+                System.out.println("     Time: " + edge.getTravelTime()
+                        + " minutes | Fare: Rs." + edge.getFare());
+                if (edge.isCongested()) System.out.println("     Status: CONGESTED");
+                System.out.println();
             }
         }
     }

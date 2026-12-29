@@ -2,12 +2,10 @@ import java.io.BufferedReader;
 import java.io.FileReader;
 import java.io.IOException;
 import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
 
 public class DataLoader {
-    private static final List<String[]> roads = new ArrayList<>();
-    private static final List<String[]> stops = new ArrayList<>();
+    private static final ArrayList<String[]> roads = new ArrayList<>();
+    private static final ArrayList<String[]> stops = new ArrayList<>();
 
     public static void loadRoads(String filePath) throws IOException {
         roads.clear(); // Avoid duplicating rows if the loader is called again.
@@ -33,11 +31,11 @@ public class DataLoader {
         }
     }
 
-    public static List<String[]> getRoads() {
-        return Collections.unmodifiableList(roads);
+    public static ArrayList<String[]> getRoads() {
+        return roads;
     }
 
-    public static List<String[]> getStops() {
-        return Collections.unmodifiableList(stops);
+    public static ArrayList<String[]> getStops() {
+        return stops;
     }
 }
