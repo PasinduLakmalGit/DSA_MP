@@ -1,26 +1,28 @@
 import java.util.Scanner;
 
-/** Console interface for asking the network for a minimum-time or minimum-fare route. */
+/** Console interface for route planning and reachable-stop listings. */
 public class RoutePlanner {
     private RoutePlanner() { }
 
     public static void run(Scanner input, Graph graph, StopHashTable stopNames) {
         System.out.println("\n========== ROUTE PLANNER ==========");
-        System.out.print("Start stop (ID or name, Enter to skip): ");
+        System.out.println("1. Find the best route");
+        System.out.println("2. List reachable stops by minimum cost");
+        System.out.print("Choose an option (Enter to skip): ");
         if (!input.hasNextLine()) return;
-        String startText = input.nextLine().trim();
-        if (startText.isEmpty()) return;
-        Stop start = resolveStop(startText, graph, stopNames);
-        if (start == null) {
-            System.out.println("Start stop not found.");
+        String option = input.nextLine().trim();
+        if (option.isEmpty()) return;
+        if (!option.equals("1") && !option.equals("2")) {
+            System.out.println("Choose 1 or 2.");
             return;
         }
 
-        System.out.print("Destination stop (ID or name): ");
+        System.out.print("Start stop (ID or name): ");
         if (!input.hasNextLine()) return;
-        Stop destination = resolveStop(input.nextLine().trim(), graph, stopNames);
-        if (destination == null) {
-            System.out.println("Destination stop not found.");
+        String startText = input.nextLine().trim();
+        Stop start = resolveStop(startText, graph, stopNames);
+        if (start == null) {
+            System.out.println("Start stop not found.");
             return;
         }
 
@@ -34,6 +36,29 @@ public class RoutePlanner {
             metric = Dijkstra.CostMetric.FARE;
         } else {
             System.out.println("Choose 'time' or 'fare'.");
+            return;
+        }
+
+        if (option.equals("2")) {
+            java.util.ArrayList<Dijkstra.ReachableStop> reachable =
+                    Dijkstra.findReachableStops(graph, start.getId(), metric);
+            MergeSort.sortReachableStops(reachable);
+            System.out.println("\nStops reachable from " + start.getName() + " by minimum "
+                    + (metric == Dijkstra.CostMetric.TRAVEL_TIME ? "travel time:" : "fare:"));
+            for (Dijkstra.ReachableStop item : reachable) {
+                Stop stop = graph.getStop(item.getStopId());
+                System.out.println("  " + stop.getName() + " (" + stop.getId() + ") — "
+                        + (metric == Dijkstra.CostMetric.TRAVEL_TIME
+                        ? item.getTotalCost() + " minutes" : "Rs." + item.getTotalCost()));
+            }
+            return;
+        }
+
+        System.out.print("Destination stop (ID or name): ");
+        if (!input.hasNextLine()) return;
+        Stop destination = resolveStop(input.nextLine().trim(), graph, stopNames);
+        if (destination == null) {
+            System.out.println("Destination stop not found.");
             return;
         }
 
